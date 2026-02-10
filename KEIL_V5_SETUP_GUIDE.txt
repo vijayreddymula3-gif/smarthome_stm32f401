@@ -1,0 +1,216 @@
+# Keil V5 Setup Guide - Smart Home Project
+# STM32F401RBTx
+
+===========================================================
+  STEP-BY-STEP: How to Run in Keil uVision 5
+===========================================================
+
+STEP 1: Install Device Pack
+───────────────────────────
+  • Open Keil uVision5
+  • Click: Pack Installer (top toolbar icon)
+  • Search: STM32F4
+  • Install: Keil.STM32F4xx_DFP  (Device Family Pack)
+  • Wait for installation to complete
+  • Close Pack Installer
+
+
+STEP 2: Create New Project
+───────────────────────────
+  • File > New uVision Project
+  • Choose a folder (e.g., C:\Smart_Home\)
+  • Name the project: Smart_Home
+  • Click Save
+
+
+STEP 3: Select Device
+───────────────────────────
+  In "Select Device" window:
+  • Expand: STMicroelectronics
+  • Expand: STM32F4 Series
+  • Expand: STM32F401
+  • Select:  STM32F401RBTx
+  • Click OK
+
+
+STEP 4: Manage Runtime Environment
+───────────────────────────────────
+  A window pops up "Manage Run-Time Environment"
+
+  CHECK these two boxes ONLY:
+  ┌────────────────────────────────────────────┐
+  │ [x] CMSIS > CORE                           │
+  │ [x] Device > Startup                       │
+  └────────────────────────────────────────────┘
+  • Click OK
+
+
+STEP 5: Add Source File
+───────────────────────────
+  • In Project window on left side:
+  • Right-click "Source Group 1"
+  • Select "Add New Item"
+  • Choose "C File (.c)"
+  • Name: smart_home_keil5
+  • Click Add
+
+
+STEP 6: Paste the Code
+───────────────────────────
+  • Open smart_home_keil5.c in the editor
+  • Select All (Ctrl+A) and Delete
+  • Copy ALL content from smart_home_keil5.c
+  • Paste into the editor (Ctrl+V)
+  • Save (Ctrl+S)
+
+
+STEP 7: Project Options
+───────────────────────────
+  • Project > Options for Target (Alt+F7)
+  
+  [C/C++ Tab]:
+  • Define box: STM32F401xC
+  • Optimization: Level 0 (for debugging)
+  
+  [Target Tab]:
+  • XTAL: 16.0 MHz  (HSI internal)
+  
+  [Debug Tab]:
+  • Select: ST-Link Debugger
+  • Click Settings > SW (SWD)
+
+
+STEP 8: Build the Project
+───────────────────────────
+  • Press F7  OR  Project > Build Target
+  
+  Expected Output:
+  ┌──────────────────────────────────────────┐
+  │ Build Output:                            │
+  │ linking...                               │
+  │ Program Size: Code=XXXX, RO-data=XXX,   │
+  │ "smart_home_keil5.axf" - 0 Error(s),    │
+  │                          0 Warning(s)   │
+  └──────────────────────────────────────────┘
+  
+  If 0 Errors: SUCCESS!
+
+
+STEP 9: Flash to STM32
+───────────────────────────
+  • Connect ST-Link to your STM32F401
+  • Press F8  OR  Flash > Download
+  • Should see "Flash Download: Verify OK"
+
+
+STEP 10: Test the System
+───────────────────────────
+  • Open Serial Terminal (RealTerm / Tera Term / PuTTY)
+  • Settings: COM port, 9600 baud, 8-N-1
+  • You should see welcome message
+  • Type commands and press Enter:
+      L1_ON    --> Light 1 turns ON
+      L1_OFF   --> Light 1 turns OFF
+      STATUS   --> Shows all device states
+      TEMP     --> Shows temperature
+
+
+===========================================================
+  COMMON ERRORS & FIXES
+===========================================================
+
+ERROR 1: "stm32f401xc.h not found"
+───────────────────────────────────
+  FIX: You didn't install the STM32F4 Device Pack
+  • Pack Installer > Search STM32F4 > Install DFP pack
+  • Then re-select device in project settings
+
+ERROR 2: "Cannot access target"
+───────────────────────────────────
+  FIX: ST-Link not detected
+  • Check USB connection
+  • Install ST-Link USB driver
+  • Options > Debug > ST-Link > SWD mode
+
+ERROR 3: "Undefined symbol"
+───────────────────────────────
+  FIX: Missing startup file
+  • Check "Device > Startup" is ticked in Run-Time Environment
+  • Project > Manage > Run-Time Environment > tick Device>Startup
+
+ERROR 4: "Missing CORE"  
+───────────────────────────
+  FIX: CMSIS Core not selected
+  • Project > Manage > Run-Time Environment
+  • Tick: CMSIS > CORE > OK > Rebuild
+
+ERROR 5: "Build target 'xxx' - 1 Error(s)"  
+────────────────────────────────────────────
+  FIX: Check define is set correctly
+  • Options for Target > C/C++ > Define: STM32F401xC
+  • Make sure there are no typos
+
+
+===========================================================
+  PIN CONNECTIONS QUICK REFERENCE
+===========================================================
+
+  STM32F401RBTx     Component
+  ─────────────     ─────────────────────────────
+  PA0 (ADC_IN0)  →  LM35 OUT pin
+  PA1            →  Relay Module IN2 (Light 2)
+  PA2 (UART2_TX) →  HC-05 RXD (via voltage divider)
+  PA3 (UART2_RX) →  HC-05 TXD
+  PA4            →  Relay Module IN3 (Fan 1)
+  PA5            →  Relay Module IN4 (Fan 2)
+  PB6 (I2C1_SCL) →  LCD SCL
+  PB7 (I2C1_SDA) →  LCD SDA
+  3.3V           →  LM35 VCC
+  5V             →  Relay VCC, HC-05 VCC, LCD VCC
+  GND            →  All GNDs
+
+  NOTE: PA0 is shared between ADC (LM35) and Relay Light1.
+        For separate use, move Relay Light1 to PA6.
+        Change RELAY_LIGHT1 from (1<<0) to (1<<6) in code.
+
+
+===========================================================
+  BLUETOOTH COMMANDS
+===========================================================
+
+  Command     Action
+  ────────    ──────────────────────
+  L1_ON      Light 1 ON
+  L1_OFF     Light 1 OFF
+  L2_ON      Light 2 ON
+  L2_OFF     Light 2 OFF
+  F1_ON      Fan 1 ON
+  F1_OFF     Fan 1 OFF
+  F2_ON      Fan 2 ON
+  F2_OFF     Fan 2 OFF
+  ALL_ON     All devices ON
+  ALL_OFF    All devices OFF
+  STATUS     Show all device states
+  TEMP       Show temperature
+
+  (Commands are case-insensitive)
+
+
+===========================================================
+  LCD DISPLAY FORMAT
+===========================================================
+
+  ┌────────────────┐
+  │Temp: 28.5 C    │   Row 0: Temperature
+  │L1 L0 F1 F0     │   Row 1: Device states
+  └────────────────┘
+       │  │  │  │
+       │  │  │  └── Fan 2  (1=ON, 0=OFF)
+       │  │  └───── Fan 1
+       │  └──────── Light 2
+       └─────────── Light 1
+
+
+===========================================================
+  Author: Vijay Prasad M | Email: Vijayreddymula3@gmail.com
+===========================================================

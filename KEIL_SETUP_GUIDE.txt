@@ -1,0 +1,189 @@
+================================================================
+  KEIL V5 SETUP GUIDE - Smart Home STM32F401RBTx
+  No HAL | No External Headers | Pure Register Code
+================================================================
+
+STEP 1 - Install Device Pack (do this FIRST)
+─────────────────────────────────────────────
+  Open Keil > Pack Installer (toolbar icon or File menu)
+  > Search box: type "STM32F4"
+  > Find: Keil.STM32F4xx_DFP
+  > Click Install
+  > Wait until done, then close Pack Installer
+
+
+STEP 2 - Create New Project
+─────────────────────────────
+  File > New uVision Project
+  > Pick a folder: C:\Smart_Home\
+  > Project name: Smart_Home
+  > Click Save
+
+
+STEP 3 - Select Device
+─────────────────────────────
+  In the device selection window:
+  > STMicroelectronics
+    > STM32F4 Series
+      > STM32F401
+        > STM32F401RBTx    <-- select this
+  > Click OK
+
+
+STEP 4 - Runtime Environment (IMPORTANT)
+─────────────────────────────────────────
+  The "Manage Run-Time Environment" window appears.
+  ONLY tick these two:
+
+    [x] CMSIS > CORE
+    [x] Device > Startup
+
+  Leave everything else unticked.
+  Click OK.
+
+
+STEP 5 - Add Source File
+─────────────────────────────
+  In Project panel (left side):
+  > Right-click "Source Group 1"
+  > Add New Item
+  > Select: C File (.c)
+  > Name: smart_home_keil5
+  > Click Add
+
+
+STEP 6 - Paste the Code
+─────────────────────────────
+  The new file opens in editor.
+  Press Ctrl+A to select all, then Delete.
+  Open smart_home_keil5.c from this folder.
+  Press Ctrl+A, Ctrl+C to copy it.
+  Go back to Keil editor, press Ctrl+V to paste.
+  Press Ctrl+S to save.
+
+
+STEP 7 - Set Options (IMPORTANT)
+─────────────────────────────────
+  Project > Options for Target   (or press Alt+F7)
+
+  [C/C++ tab]:
+    Define box: type exactly -->  STM32F401xC
+
+  [Target tab]:
+    XTAL (MHz): 16.0
+
+  [Debug tab]:
+    Select: ST-Link Debugger
+    Click "Settings" > check "SW" (not JTAG)
+
+  Click OK.
+
+
+STEP 8 - Build
+─────────────────────────────
+  Press F7  (or Project > Build Target)
+
+  You should see in Build Output:
+  ┌────────────────────────────────────────────┐
+  │  linking...                                │
+  │  smart_home_keil5.axf - 0 Error(s),       │
+  │                          0 Warning(s)      │
+  └────────────────────────────────────────────┘
+
+  If you see errors, check Step 7 (Define: STM32F401xC)
+
+
+STEP 9 - Flash to STM32
+─────────────────────────────
+  Connect ST-Link debugger to your STM32F401 board.
+  Press F8  (or Flash > Download)
+  You should see "Flash Download: Verify OK"
+
+
+STEP 10 - Test
+─────────────────────────────
+  Open any serial terminal:
+    - RealTerm  (free, google it)
+    - Tera Term (free)
+    - PuTTY     (free)
+
+  Settings:
+    Baud Rate : 9600
+    Data Bits : 8
+    Parity    : None
+    Stop Bits : 1
+    COM Port  : (check Device Manager for your port)
+
+  You should see welcome message on screen.
+
+  Type these commands and press Enter:
+    L1_ON    -> Light 1 turns ON
+    L1_OFF   -> Light 1 turns OFF
+    STATUS   -> Shows all states
+    TEMP     -> Shows temperature
+
+
+================================================================
+  COMMON ERRORS
+================================================================
+
+ERROR: "cannot open source file stm32f401xc.h"
+  FIX:  Go to Step 7 - add  STM32F401xC  in the Define box
+        (C/C++ tab, not the Target tab)
+
+ERROR: "identifier xxx is undefined"
+  FIX:  Same as above - missing the STM32F401xC define
+
+ERROR: Device Pack not found
+  FIX:  Redo Step 1 - install Keil.STM32F4xx_DFP pack
+
+ERROR: Cannot program target / ST-Link error
+  FIX:  - Check USB cable
+        - Install ST-Link driver from ST website
+        - Options > Debug > ST-Link > Settings > SW mode
+
+
+================================================================
+  WIRING QUICK REFERENCE
+================================================================
+
+  STM32F401RBTx          Component
+  ─────────────────      ─────────────────────────
+  PA0  (ADC_IN0)    -->  LM35 OUT
+  PA1  (GPIO OUT)   -->  Relay IN1  (Light 1)
+  PA6  (GPIO OUT)   -->  Relay IN2  (Light 2)
+  PA4  (GPIO OUT)   -->  Relay IN3  (Fan 1)
+  PA5  (GPIO OUT)   -->  Relay IN4  (Fan 2)
+  PA2  (UART2 TX)   -->  HC-05 RXD
+  PA3  (UART2 RX)   -->  HC-05 TXD
+  PB6  (I2C1 SCL)   -->  LCD SCL
+  PB7  (I2C1 SDA)   -->  LCD SDA
+  3.3V              -->  LM35 Vcc
+  5V                -->  Relay Vcc, HC-05 Vcc, LCD Vcc
+  GND               -->  All GNDs
+
+  Note: HC-05 is 5V, STM32 is 3.3V.
+  Use a 1kΩ + 2kΩ voltage divider on PA2 --> HC-05 RXD
+
+
+================================================================
+  LCD DISPLAY FORMAT
+================================================================
+
+  ┌──────────────────┐
+  │Temp:28.5C        │   Row 0
+  │L1 L0 F1 F0       │   Row 1
+  └──────────────────┘
+        │  │  │  │
+        │  │  │  └── Fan 2  (1=ON 0=OFF)
+        │  │  └───── Fan 1
+        │  └──────── Light 2
+        └─────────── Light 1
+
+
+================================================================
+  Author : Vijay Prasad M
+  Email  : Vijayreddymula3@gmail.com
+  Device : STM32F401RBTx @ 84MHz
+  Tool   : Keil uVision 5
+================================================================
